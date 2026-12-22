@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same incident: is this call about something we already know?</title>
+<meta name="description" content="When one main breaks, dozens of people call. This links each new report to the incident it belongs to, tested on New York City 311 records.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23c2410c' stroke-width='2'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23c2410c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1 id="headline">Dozens of reports. How many problems?</h1>
+  <p class="lede">These are real New York City reports, replayed in the order they came in. For each one, the model asks: is this something we already know about?</p>
+
+  <div class="bar" role="group" aria-label="Choose an incident and play it">
+    <div id="tabs" class="tabs"></div>
+    <button id="play" type="button">Play the calls</button>
+    <label class="scrub"><span class="sr">Position in the replay</span><input id="pos" type="range" min="1" value="1"></label>
+  </div>
+
+  <div class="stage">
+    <div class="mapbox">
+      <canvas id="map" role="img" aria-label="Street map with each report as a dot"></canvas>
+      <p class="hint" id="hint">Click the map to add your own report.</p>
+    </div>
+    <aside>
+      <div class="tally" aria-live="polite"><div><b id="calls">0</b> reports</div><div><b id="incidents">0</b> <span id="incWord">incidents</span></div></div>
+      <ol id="feed" aria-label="Latest reports first"></ol>
+    </aside>
+  </div>
+  <p class="key"><span class="k first"></span>new incident <span class="k known"></span>already known <span class="k ask"></span>ask the caller a question <span class="k staff"></span>ring: city staff marked it a repeat</p>
+
+  <section class="yours" id="yours" hidden>
+    <h2>Your report</h2>
+    <p><label>Problem <select id="what"></select></label> <button id="clear" type="button" class="quiet">Remove it</button></p>
+    <p id="answer" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>Does it work on calls it has never seen?</h2>
+    <p>The model learned from January to July 2026. These results are for <span id="n"></span> reports from September to November, compared with how the city labeled them.</p>
+    <div class="scroll"><table id="methods"><thead><tr><th scope="col">Method</th><th scope="col">When it says "already known", how often staff agreed</th><th scope="col">Share of repeat reports it caught</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Small numbers are 95% intervals. A more complex model (boosted trees) did about the same, so I kept the one that can explain itself.</p>
+    <h3>At the careful setting, by problem</h3>
+    <div class="scroll"><table id="types"><thead><tr><th scope="col">Problem</th><th scope="col">Staff agreed</th><th scope="col">Repeats caught</th><th scope="col">Repeat reports in the test</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">It is useful for leaks, main breaks and hydrants. It is not good enough for "no water" and dirty water. My guess is that those follow the pipes, so straight-line distance is a poor clue.</p>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>How I'd use it on a live call</h2>
+      <ul>
+        <li><b>Already known:</b> tell the caller a crew has the report, add their details to it, and free the line.</li>
+        <li><b>Not sure:</b> ask one question that settles it, such as "Is it the hydrant at the corner?"</li>
+        <li><b>New:</b> open a new incident as usual.</li>
+      </ul>
+      <p>Linking two different problems by mistake hides one of them, which is worse than a repeat. So the default is careful, nothing is ever closed automatically, and staff can undo a link.</p>
+    </div>
+    <div>
+      <h2>What this doesn't show</h2>
+      <ul>
+        <li>It uses 311 reports, not 911 calls. Any sign of danger should go to a person before any of this runs.</li>
+        <li>City labels are the yardstick. I don't know how the city decides them, and some repeats are probably missed.</li>
+        <li>The city doesn't publish which earlier report each repeat belongs to, so I can test "is it a repeat?" but not "did it pick the right one?"</li>
+        <li>It has only been tested in New York. Another city would need its own data.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Data: <a href="https://data.cityofnewyork.us/d/erm2-nwe9">NYC 311 Service Requests</a> and street centerlines, NYC Open Data. House numbers removed. Independent project by <a href="https://github.com/as567-code">Aditya Swaroop</a>, built with Claude Code; not affiliated with the City of New York or any company. <a href="https://github.com/as567-code/same-incident">Code and tests</a></footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
